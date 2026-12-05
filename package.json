@@ -1,0 +1,59 @@
+{
+  "name": "lift-flow",
+  "version": "0.1.0",
+  "description": "A tiny, dependency-free motion kit for web interfaces: things you grab lift, things that change flow, finished actions hand off with Undo.",
+  "type": "module",
+  "license": "MIT",
+  "author": "lift-flow contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/macman321/lift-flow.git"
+  },
+  "homepage": "https://github.com/macman321/lift-flow#readme",
+  "bugs": "https://github.com/macman321/lift-flow/issues",
+  "keywords": [
+    "animation",
+    "motion",
+    "drag-and-drop",
+    "sortable",
+    "flip",
+    "spring",
+    "toast",
+    "undo",
+    "view-transitions",
+    "accessibility"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/lift-flow.js",
+  "module": "./dist/lift-flow.js",
+  "exports": {
+    ".": "./dist/lift-flow.js",
+    "./css": "./dist/lift-flow.css",
+    "./lift-flow.css": "./dist/lift-flow.css",
+    "./src/*": "./src/*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.js",
+    "dev": "node scripts/dev.mjs",
+    "serve": "node scripts/serve.mjs",
+    "verify": "node scripts/verify-demo.mjs",
+    "record": "node scripts/record-demo.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.65.2"
+  }
+}

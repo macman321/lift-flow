@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>lift-flow demo: lift, flow, hand off</title>
+    <meta name="description" content="Demo of lift-flow, a tiny dependency-free motion kit: sortable cards, morphing numbers and charts, staggered entry and Undo toasts." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 21c4 0 4-10 8-10s4 10 8 10' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../dist/lift-flow.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <script>
+      // Apply a saved theme before first paint.
+      try {
+        const saved = localStorage.getItem('lf-demo-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" />
+            <path d="M8 21c4 0 4-10 8-10s4 10 8 10" />
+          </svg>
+          <div>
+            <h1>lift-flow</h1>
+            <p class="tagline">lift, flow, hand off</p>
+          </div>
+        </div>
+        <div class="tools">
+          <button class="switch" id="motion-switch" type="button" role="switch" aria-checked="false">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            <span class="switch-label">Reduce motion</span>
+          </button>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+            <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+            </svg>
+            <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <p class="note" data-enter>
+        A sample expenses board for an imaginary team offsite. Every name and number on this page is made up.
+      </p>
+
+      <section class="kpis" aria-label="Board totals">
+        <div class="kpi" data-enter>
+          <span class="kpi-label">Total</span>
+          <span class="kpi-value" id="kpi-total">$0.00</span>
+        </div>
+        <div class="kpi" data-enter>
+          <span class="kpi-label">Of budget</span>
+          <span class="kpi-value" id="kpi-budget">0%</span>
+        </div>
+        <div class="kpi" data-enter>
+          <span class="kpi-label">Expenses</span>
+          <span class="kpi-value" id="kpi-count">0</span>
+        </div>
+      </section>
+
+      <section class="panel" data-enter aria-labelledby="board-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="board-title">Expenses</h2>
+            <p class="hint">Drag a card to reorder. On touch, press and hold first.</p>
+          </div>
+          <div class="panel-actions">
+            <div class="segmented" role="group" aria-label="Layout">
+              <button type="button" data-view="board" aria-pressed="true">Board</button>
+              <button type="button" data-view="list" aria-pressed="false">List</button>
+            </div>
+            <button class="button" id="add" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              Add
+            </button>
+            <button class="button quiet" id="reset" type="button">Reset</button>
+          </div>
+        </div>
+
+        <ul class="board" id="board" aria-label="Expenses, sortable"></ul>
+
+        <p class="empty" id="empty" hidden>Nothing here. Add an expense or reset the board.</p>
+
+        <div class="event" aria-hidden="true">
+          <span class="event-label">Last event</span>
+          <code id="event">none yet</code>
+        </div>
+        <p class="keys">
+          Keyboard: <kbd>Tab</kbd> to a card, <kbd>Space</kbd> to pick up, arrow keys to move, <kbd>Space</kbd> or
+          <kbd>Enter</kbd> to drop, <kbd>Esc</kbd> to cancel.
+        </p>
+      </section>
+
+      <section class="panel" data-enter aria-labelledby="trend-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="trend-title">Spend over time</h2>
+            <p class="trend-figures">
+              <span class="trend-total" id="trend-total">$0</span>
+              <span class="trend-change" id="trend-change-wrap"><span id="trend-change">0%</span> vs previous</span>
+            </p>
+          </div>
+          <div class="segmented" role="group" aria-label="Range" id="ranges">
+            <button type="button" data-range="week" aria-pressed="true">Week</button>
+            <button type="button" data-range="month" aria-pressed="false">Month</button>
+            <button type="button" data-range="quarter" aria-pressed="false">Quarter</button>
+          </div>
+        </div>
+
+        <div class="charts">
+          <figure class="chart">
+            <svg class="line-chart" id="line-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-labelledby="line-desc">
+              <desc id="line-desc">Line chart of spend over the selected range.</desc>
+              <g class="grid">
+                <path d="M0 20H600M0 66H600M0 112H600M0 158H600" />
+              </g>
+              <path class="area" id="area" d="" />
+              <path class="line" id="line" d="" />
+            </svg>
+            <div class="axis" id="line-axis" aria-hidden="true"></div>
+            <figcaption id="line-caption">7 points</figcaption>
+          </figure>
+          <figure class="chart">
+            <div class="bar-chart" id="bars"></div>
+            <div class="axis bars-axis" id="bars-axis" aria-hidden="true"></div>
+            <figcaption id="bars-caption">By category</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <footer class="foot" data-enter>
+        <p>
+          lift-flow is MIT licensed and has no dependencies.
+          <a href="https://github.com/macman321/lift-flow">Source and docs</a>
+        </p>
+      </footer>
+    </div>
+
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>

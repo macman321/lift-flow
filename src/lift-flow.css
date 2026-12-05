@@ -1,0 +1,229 @@
+/*
+ * lift-flow: the few styles the kit needs.
+ * Restyle by setting the --lf-* custom properties on :root or any ancestor.
+ */
+
+:root {
+  /* lift */
+  --lf-lift-shadow: 0 16px 36px rgb(15 23 42 / 0.2), 0 4px 10px rgb(15 23 42 / 0.1);
+  --lf-lift-z: 20;
+  --lf-shadow-duration: 160ms;
+
+  /* hand off (toast) */
+  --lf-toast-bg: #1c1f26;
+  --lf-toast-fg: #f5f6f8;
+  --lf-toast-accent: #9ec1ff;
+  --lf-toast-border: transparent;
+  --lf-toast-radius: 12px;
+  --lf-toast-shadow: 0 10px 30px rgb(15 23 42 / 0.25);
+  --lf-toast-offset: 16px;
+  --lf-toast-max-width: 420px;
+  --lf-toast-z: 1000;
+  --lf-toast-font: inherit;
+
+  /* flow */
+  --lf-flow-duration: 240ms;
+  --lf-bar-color: currentColor;
+  --lf-bar-radius: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --lf-lift-shadow: 0 16px 36px rgb(0 0 0 / 0.55), 0 4px 10px rgb(0 0 0 / 0.35);
+    --lf-toast-bg: #f1f3f6;
+    --lf-toast-fg: #14161a;
+    --lf-toast-accent: #1d4ed8;
+    --lf-toast-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+  }
+}
+
+/* ---- lift: sortable items ------------------------------------------------ */
+
+.lf-item {
+  position: relative;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fields inside a card stay editable (Safari needs this spelled out). */
+.lf-item :is(input, textarea, select, [contenteditable]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* The lift shadow lives on a layer of its own so only its opacity animates. */
+.lf-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--lf-lift-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--lf-shadow-duration) ease-out;
+}
+
+.lf-item.lf-lifted {
+  z-index: var(--lf-lift-z);
+  cursor: grabbing;
+}
+
+.lf-item.lf-lifted::after {
+  opacity: 1;
+}
+
+.lf-item.lf-settling {
+  z-index: var(--lf-lift-z);
+}
+
+.lf-dragging,
+.lf-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* ---- hand off: undo toast -------------------------------------------------- */
+
+.lf-toast-region {
+  position: fixed;
+  z-index: var(--lf-toast-z);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  /* Keep clear of the home indicator and rounded corners. */
+  padding: 0 calc(12px + env(safe-area-inset-right, 0px)) calc(var(--lf-toast-offset) + env(safe-area-inset-bottom, 0px))
+    calc(12px + env(safe-area-inset-left, 0px));
+  /* The region never blocks the page; only the toast itself takes input. */
+  pointer-events: none;
+}
+
+.lf-toast {
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  max-width: min(var(--lf-toast-max-width), 100%);
+  padding: 2px 4px 2px 16px;
+  border: 1px solid var(--lf-toast-border);
+  border-radius: var(--lf-toast-radius);
+  background: var(--lf-toast-bg);
+  color: var(--lf-toast-fg);
+  box-shadow: var(--lf-toast-shadow);
+  font: var(--lf-toast-font);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.lf-toast-message {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 8px 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.lf-toast:not(:has(.lf-toast-undo)) {
+  padding-right: 16px;
+}
+
+.lf-toast-undo {
+  appearance: none;
+  flex: none;
+  /* A full-size touch target. */
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--lf-toast-radius) - 3px);
+  background: transparent;
+  color: var(--lf-toast-accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 120ms ease-out;
+}
+
+.lf-toast-undo:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.lf-toast-undo:active {
+  opacity: 0.7;
+}
+
+.lf-toast-undo:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* ---- flow ---------------------------------------------------------------------- */
+
+.lf-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-bars {
+  position: relative;
+  overflow: hidden;
+}
+
+.lf-bar {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 100%;
+  background: var(--lf-bar-color);
+  border-radius: var(--lf-bar-radius);
+  will-change: transform;
+}
+
+/* View transitions started by flow() stay short. */
+.lf-flowing::view-transition-group(*),
+.lf-flowing::view-transition-old(*),
+.lf-flowing::view-transition-new(*) {
+  animation-duration: var(--lf-flow-duration);
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---- screen-reader announcer ------------------------------------------------- */
+
+.lf-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- reduced motion ------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-item::after,
+  .lf-toast-undo {
+    transition: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* setReducedMotion(true) sets data-lf-motion="reduce" on <html>. */
+[data-lf-motion='reduce'] .lf-item::after,
+[data-lf-motion='reduce'] .lf-toast-undo {
+  transition: none;
+}
